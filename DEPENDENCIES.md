@@ -5,7 +5,7 @@ Last reviewed: 2026-12-02 (WinUI 3 build). Versions are pinned centrally in `Dir
 ## Shipped with the application
 | Package/component | Version | Direct/transitive | Publisher / source | Licence | Obligations | Notes |
 |---|---|---|---|---|---|---|
-| Microsoft.WindowsAppSDK.WinUI (+ .Foundation, .InteractiveExperiences, .Base) | 2.6.5 | Direct (App) | Microsoft | **Microsoft Software License Terms – Windows App SDK (proprietary)** | Distributor must meet section 3(b): end-user terms at least as protective, indemnity. Ship `license.txt` + NOTICE files (done via csproj) | **Owner approval required before any binary release** |
+| Microsoft.WindowsAppSDK.WinUI (+ .Foundation, .InteractiveExperiences, .Base) | 2.6.5 | Direct (App) | Microsoft | **Microsoft Software License Terms – Windows App SDK (proprietary)** | Distributor must meet section 3(b): end-user terms at least as protective, indemnity. Ship `license.txt` + NOTICE files (done via csproj) | **Accepted by the owner, 2026-12-03** |
 | Microsoft.Web.WebView2 (loader/projection, via WinUI) | 1.0.3719.77 | Transitive | Microsoft | BSD-style (bundled LICENSE.txt) | Reproduce notice (shipped in `licenses/WebView2`) | Not used directly |
 | Microsoft.Windows.SDK.NET projection | 10.0.19041.55 | Framework (TFM) | Microsoft | Windows SDK licence terms | Redistributable per SDK terms | From `net10.0-windows10.0.19041.0` |
 | WinRT.Runtime (C#/WinRT) | 2.2.0 | Framework (TFM) | Microsoft | MIT | Keep notice | |

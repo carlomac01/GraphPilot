@@ -206,9 +206,13 @@ public class StatusCheckViewModelTests
         return (session, temp, new FakeUi(), devices);
     }
 
-    private static async Task<ActionViewModel> RunAsync(Session session, FakeUi ui, BulkActionKind kind, IReadOnlyList<ManagedDeviceInfo> devices, Action<ActionViewModel>? configure = null)
+    /// <summary>Runs an action. Automatic checking is off unless asked for, so tests can step through checks themselves.</summary>
+    private static async Task<ActionViewModel> RunAsync(Session session, FakeUi ui, BulkActionKind kind, IReadOnlyList<ManagedDeviceInfo> devices, Action<ActionViewModel>? configure = null, bool automatic = false)
     {
-        var vm = new ActionViewModel(session, ui, ui, ui, ui, new MemorySettings(), new TaskHistory(), NullLogger<ActionViewModel>.Instance);
+        var vm = new ActionViewModel(session, ui, ui, ui, ui, new MemorySettings(), new TaskHistory(), NullLogger<ActionViewModel>.Instance)
+        {
+            CheckAutomaticallyAfterRun = automatic,
+        };
         await vm.LoadAsync(kind, devices);
         configure?.Invoke(vm);
         vm.IsConfirmed = true;
@@ -278,16 +282,15 @@ public class StatusCheckViewModelTests
     }
 
     [Fact]
-    public async Task AutomaticCheckingStopsWhenEveryDeviceIsConfirmed()
+    public async Task CheckingStartsByItselfAfterARunAndStopsWhenEveryDeviceIsConfirmed()
     {
         var (session, temp, ui, all) = await DemoAsync();
         using (temp)
         using (session)
         {
             var online = all.Where(d => d.LastSyncDateTime > DateTimeOffset.UtcNow.AddDays(-1)).Take(3).ToList();
-            var vm = await RunAsync(session, ui, BulkActionKind.Sync, online);
+            var vm = await RunAsync(session, ui, BulkActionKind.Sync, online, automatic: true);
 
-            vm.AutoCheck = true;
             var deadline = DateTime.UtcNow.AddSeconds(20);
             while (vm.AutoCheck && DateTime.UtcNow < deadline)
             {
@@ -297,6 +300,29 @@ public class StatusCheckViewModelTests
             Assert.All(vm.ResultRows, r => Assert.Equal(VerifyState.Confirmed, r.Verification!.State));
             Assert.Contains("all 3 device(s) checked in", vm.CheckSummary, StringComparison.Ordinal);
             Assert.Contains("final status", vm.AutoCheckNote, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task CheckStatusKeepsCheckingAutomaticallyWhileDevicesAreWaiting()
+    {
+        var (session, temp, ui, all) = await DemoAsync();
+        using (temp)
+        using (session)
+        {
+            var offline = all.First(d => d.LastSyncDateTime < DateTimeOffset.UtcNow - DemoIntuneGateway.OfflineAfter);
+            var vm = await RunAsync(session, ui, BulkActionKind.Sync, [offline]);
+            vm.Delay = (_, ct) => Task.Delay(Timeout.Infinite, ct);
+
+            await vm.CheckStatusCommand.ExecuteAsync(null);
+
+            Assert.Equal(VerifyState.Waiting, vm.ResultRows.Single().Verification!.State);
+            Assert.True(vm.AutoCheck);
+            Assert.Contains("Checking automatically", vm.AutoCheckNote, StringComparison.Ordinal);
+            Assert.Contains("can't make a device sync sooner", vm.CheckIntervalExplanation, StringComparison.Ordinal);
+
+            vm.StopChecking();
+            Assert.False(vm.AutoCheck);
         }
     }
 

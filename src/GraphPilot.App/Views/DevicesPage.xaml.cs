@@ -14,7 +14,7 @@ public sealed partial class DevicesPage : Page
     {
         ViewModel = App.GetService<DevicesViewModel>();
         InitializeComponent();
-        TableLayout.Fit(TableScroller, DeviceTable, minWidth: 720);
+        TableLayout.Fit(TableScroller, DeviceTable, minWidth: 860);
         ViewModel.PropertyChanged += OnViewModelChanged;
     }
 

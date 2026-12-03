@@ -19,6 +19,15 @@ public sealed record PlanRow(PlanItem Item)
 {
     public string DeviceName => Item.Device.DeviceName;
 
+    /// <summary>Segoe Fluent Icons glyph for the kind of device (laptop, phone and so on).</summary>
+    public string DeviceGlyph => DeviceGlyphs.For(Item.Device.Kind);
+
+    /// <summary>For example "Laptop · Windows 11", the device symbol's tooltip.</summary>
+    public string DeviceKindText => DeviceKindDescription(Item.Device);
+
+    internal static string DeviceKindDescription(ManagedDeviceInfo device) =>
+        DeviceKinds.OsLabel(device) is { Length: > 0 } os ? $"{DeviceKinds.DisplayName(device.Kind)} · {os}" : DeviceKinds.DisplayName(device.Kind);
+
     public string Current => Item.CurrentValue;
 
     public string Proposed => Item.ProposedValue;
@@ -58,6 +67,10 @@ public sealed partial class ResultRow(ItemResult result, string proposedValue) :
     public string ProposedValue { get; } = proposedValue;
 
     public string DeviceName => Result.Device.DeviceName;
+
+    public string DeviceGlyph => DeviceGlyphs.For(Result.Device.Kind);
+
+    public string DeviceKindText => PlanRow.DeviceKindDescription(Result.Device);
 
     public string OutcomeText => Result.Outcome.ToString();
 
@@ -455,6 +468,12 @@ public sealed partial class ActionViewModel : ObservableObject
             FinishedAt = Clock();
             NotifyTaskProgress();
         }
+
+        // Start watching the devices straight away: once now, then every minute (see RunAutoCheckAsync).
+        if (CheckAutomaticallyAfterRun && CanCheckStatus)
+        {
+            AutoCheck = true;
+        }
     }
 
     [RelayCommand(CanExecute = nameof(HasRun))]
@@ -501,7 +520,7 @@ public sealed partial class ActionViewModel : ObservableObject
     [ObservableProperty]
     public partial int FailedRequests { get; private set; }
 
-    /// <summary>Applying changes or checking status (manually or every minute).</summary>
+    /// <summary>Applying changes or checking status (now, or automatically every minute).</summary>
     public bool IsActive => IsRunning || IsChecking || AutoCheck;
 
     /// <summary>True while connected to the same tenant the task ran in, so its devices can be checked.</summary>
@@ -671,7 +690,7 @@ public sealed partial class ActionViewModel : ObservableObject
 
         if (IsChecking || AutoCheck)
         {
-            return (AutoCheck ? "Checking every minute" : "Checking status", StatusSeverity.Informational);
+            return (AutoCheck ? "Checking automatically" : "Checking status", StatusSeverity.Informational);
         }
 
         var (confirmed, waiting, problems, notChecked) = Count();
@@ -705,10 +724,28 @@ public sealed partial class ActionViewModel : ObservableObject
 
     // ---- Status check: has the change reached the devices? ----
 
-    /// <summary>How often automatic checking reads the devices again, and for how long it keeps going.</summary>
+    /// <summary>How often automatic checking reads the devices again.</summary>
     public static readonly TimeSpan AutoCheckInterval = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// How long automatic checking keeps going. Online devices normally check in within a few minutes of a request;
+    /// a device still waiting after this is almost certainly offline and syncs when it is next online.
+    /// </summary>
     public static readonly TimeSpan AutoCheckLimit = TimeSpan.FromMinutes(30);
+
+    private const string AutoCheckLimitText = "30 minutes";
+
+    /// <summary>Why GraphPilot checks once a minute rather than more often; shown under the results.</summary>
+    public string CheckIntervalExplanation => Kind == BulkActionKind.SetCategory
+        ? "GraphPilot checks automatically, once a minute, until every device shows the new category (for up to 30 minutes)."
+        : "GraphPilot checks automatically, once a minute, until every device has a final status (for up to 30 minutes). " +
+          "It can't make a device sync sooner: Intune passes the request on, and each device acts on it when it is online and " +
+          "awake, usually within a few minutes. Intune only shows a check-in after the device has finished it, so checking more " +
+          "often than once a minute would only use up Microsoft Graph's request limits, which slow down every action when reached. " +
+          "Devices that are offline sync the next time they come online.";
+
+    /// <summary>Checking starts by itself after a run. Tests that step through checks by hand turn this off.</summary>
+    internal bool CheckAutomaticallyAfterRun { get; set; } = true;
 
     private CancellationTokenSource? _autoCheck;
 
@@ -733,7 +770,10 @@ public sealed partial class ActionViewModel : ObservableObject
 
     public string CheckErrorText => CheckError ?? string.Empty;
 
-    /// <summary>When on, devices are checked every minute until all have a final status, for up to 30 minutes.</summary>
+    /// <summary>
+    /// True while devices are being checked every minute, until all have a final status or <see cref="AutoCheckLimit"/>
+    /// runs out. Starts by itself after a run, and again from Check status while devices are still waiting.
+    /// </summary>
     [ObservableProperty]
     public partial bool AutoCheck { get; set; }
 
@@ -779,8 +819,23 @@ public sealed partial class ActionViewModel : ObservableObject
         AutoCheck = false;
     }
 
+    /// <summary>
+    /// Checks now. If devices are still waiting and automatic checking had stopped, it starts again from the next
+    /// minute, with a fresh time limit.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanCheckStatus))]
-    private async Task CheckStatusAsync() => await CheckOnceAsync(CancellationToken.None).ConfigureAwait(true);
+    private async Task CheckStatusAsync()
+    {
+        var finished = await CheckOnceAsync(CancellationToken.None).ConfigureAwait(true);
+        if (!finished && !AutoCheck && IsSameTenant)
+        {
+            _skipFirstAutoCheck = true;
+            AutoCheck = true;
+        }
+    }
+
+    /// <summary>Set when the caller has just checked, so the automatic loop waits a minute before its first check.</summary>
+    private bool _skipFirstAutoCheck;
 
     /// <summary>
     /// Reads every accepted device from Intune once (read permission only) and updates its status.
@@ -897,24 +952,28 @@ public sealed partial class ActionViewModel : ObservableObject
         var cts = new CancellationTokenSource();
         _autoCheck = cts;
         var started = Clock();
-        AutoCheckNote = "Checking every minute until every device has a final status (up to 30 minutes).";
+        var skipCheck = _skipFirstAutoCheck;
+        _skipFirstAutoCheck = false;
+        AutoCheckNote = $"Checking automatically every minute until every device has a final status (for up to {AutoCheckLimitText}).";
         try
         {
             while (!cts.IsCancellationRequested)
             {
-                if (await CheckOnceAsync(cts.Token).ConfigureAwait(true))
+                if (!skipCheck && await CheckOnceAsync(cts.Token).ConfigureAwait(true))
                 {
                     AutoCheckNote = HasCheckError ? "Stopped checking: sign-in is needed." : "Stopped checking: every device has a final status.";
                     break;
                 }
 
+                skipCheck = false;
+
                 if (Clock() - started >= AutoCheckLimit)
                 {
-                    AutoCheckNote = "Stopped checking after 30 minutes. Devices that are still waiting are probably offline; use Check status to look again later.";
+                    AutoCheckNote = $"Stopped checking after {AutoCheckLimitText}. Devices that are still waiting are probably offline; select Check status to look again later.";
                     break;
                 }
 
-                AutoCheckNote = $"Next check at {(Clock() + AutoCheckInterval).ToLocalTime():t}. Checking stops after 30 minutes.";
+                AutoCheckNote = $"Checking automatically. Next check at {(Clock() + AutoCheckInterval).ToLocalTime():t}; stops after {AutoCheckLimitText}.";
                 await Delay(AutoCheckInterval, cts.Token).ConfigureAwait(true);
             }
         }

@@ -29,7 +29,22 @@ public sealed partial class DeviceRowViewModel(ManagedDeviceInfo device) : Obser
 
     public string Serial => Device.SerialNumber ?? string.Empty;
 
-    public string PlatformText => Device.Platform.ToDisplayName();
+    /// <summary>Operating system name, for example "iPadOS"; "Unknown" when Intune reports none.</summary>
+    public string PlatformText => DeviceKinds.PlatformName(Device) is { Length: > 0 } name ? name : "Unknown";
+
+    /// <summary>Operating system with major version, for example "Windows 11", shown as a tag in the list.</summary>
+    public string OsLabel => DeviceKinds.OsLabel(Device) is { Length: > 0 } label ? label : "Unknown";
+
+    /// <summary>For example "Windows 11 (10.0.26100.3194)": the tag's tooltip and the details pane.</summary>
+    public string OsDetail => string.IsNullOrWhiteSpace(Device.OsVersion) ? OsLabel : $"{OsLabel} ({Device.OsVersion.Trim()})";
+
+    public string KindText => DeviceKinds.DisplayName(Device.Kind);
+
+    /// <summary>Screen-reader name of the row, for example "LT-2501, Laptop, Windows 11".</summary>
+    public string AccessibleName => $"{Name}, {KindText}, {OsLabel}";
+
+    /// <summary>Segoe Fluent Icons glyph for the kind of device (laptop, phone and so on).</summary>
+    public string KindGlyph => DeviceGlyphs.For(Device.Kind);
 
     public string Model => Device.Model ?? string.Empty;
 
@@ -57,16 +72,6 @@ public sealed partial class DeviceRowViewModel(ManagedDeviceInfo device) : Obser
 
     public string EnrolledText => Device.EnrolledDateTime?.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) ?? string.Empty;
 
-    /// <summary>Segoe Fluent Icons glyph for the platform.</summary>
-    public string PlatformGlyph => Device.Platform switch
-    {
-        DevicePlatform.Windows => "",
-        DevicePlatform.MacOS => "",
-        DevicePlatform.IOS => "",
-        DevicePlatform.Android => "",
-        _ => "",
-    };
-
     public void Update(ManagedDeviceInfo device)
     {
         Device = device;
@@ -85,6 +90,11 @@ public sealed partial class FacetOptionViewModel(FacetGroupViewModel group, stri
     public string CountText => Count.ToString("N0", CultureInfo.CurrentCulture);
 
     public string Label => $"{Value} ({Count})";
+
+    /// <summary>Device-type options show their device symbol; other options have none.</summary>
+    public string Glyph { get; } = group.Kind == FacetKind.DeviceType ? DeviceGlyphs.For(DeviceKinds.FromDisplayName(value)) : string.Empty;
+
+    public bool HasGlyph => Glyph.Length > 0;
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
@@ -110,6 +120,9 @@ public sealed class FacetGroupViewModel
 
     public string Title { get; }
 
+    /// <summary>Segoe Fluent Icons glyph shown beside the group's heading.</summary>
+    public string Glyph => DeviceGlyphs.For(Kind);
+
     public IReadOnlyList<FacetOptionViewModel> Options { get; }
 
     public bool IsExpanded { get; set; } = true;
@@ -119,15 +132,6 @@ public sealed class FacetGroupViewModel
     internal void OnOptionChanged() => _changed();
 
     public override string ToString() => Title;
-}
-
-public enum DeviceSort
-{
-    Name,
-    LastCheckInOldest,
-    LastCheckInNewest,
-    Serial,
-    Category,
 }
 
 /// <summary>State and commands for the Devices page.</summary>
@@ -154,7 +158,8 @@ public sealed partial class DevicesViewModel : ObservableObject
 
     public ObservableCollection<FacetGroupViewModel> Facets { get; } = [];
 
-    public static IReadOnlyList<string> SortOptions { get; } = ["Device name", "Last check-in (oldest first)", "Last check-in (newest first)", "Serial number", "Device category"];
+    /// <summary>Every field the list can be sorted by, in <see cref="DeviceSorter.Fields"/> order (the sort menu).</summary>
+    public static IReadOnlyList<string> SortFieldNames { get; } = [.. DeviceSorter.Fields.Select(DeviceSorter.DisplayName)];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CountText), nameof(IsEmpty))]
@@ -163,8 +168,37 @@ public sealed partial class DevicesViewModel : ObservableObject
     [ObservableProperty]
     public partial string SearchText { get; set; } = string.Empty;
 
+    /// <summary>Index into <see cref="SortFieldNames"/>; bound to the sort menu.</summary>
     [ObservableProperty]
-    public partial int SortIndex { get; set; }
+    public partial int SortFieldIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool SortDescending { get; private set; }
+
+    public DeviceSortField SortField =>
+        SortFieldIndex >= 0 && SortFieldIndex < DeviceSorter.Fields.Count ? DeviceSorter.Fields[SortFieldIndex] : DeviceSortField.Name;
+
+    /// <summary>For example "Sorted by Last check-in, newest first".</summary>
+    public string SortSummary => $"Sorted by {DeviceSorter.DisplayName(SortField)}, {DeviceSorter.DirectionText(SortField, SortDescending)}";
+
+    public string SortDirectionText => DeviceSorter.DirectionText(SortField, SortDescending);
+
+    /// <summary>Segoe Fluent Icons: sort ascending or descending.</summary>
+    public string SortDirectionGlyph => SortDescending ? "" : "";
+
+    public string NameSortGlyph => HeaderGlyph(DeviceSortField.Name);
+
+    public string PlatformSortGlyph => HeaderGlyph(DeviceSortField.Platform);
+
+    public string SerialSortGlyph => HeaderGlyph(DeviceSortField.Serial);
+
+    public string ModelSortGlyph => HeaderGlyph(DeviceSortField.Model);
+
+    public string UserSortGlyph => HeaderGlyph(DeviceSortField.User);
+
+    public string CategorySortGlyph => HeaderGlyph(DeviceSortField.Category);
+
+    public string LastCheckInSortGlyph => HeaderGlyph(DeviceSortField.LastCheckIn);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty), nameof(IsIdle))]
@@ -223,7 +257,57 @@ public sealed partial class DevicesViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
-    partial void OnSortIndexChanged(int value) => ApplyFilter();
+    /// <summary>A field picked from the sort menu starts in its natural direction (newest first for dates).</summary>
+    partial void OnSortFieldIndexChanged(int value)
+    {
+        SortDescending = DeviceSorter.DefaultDescending(SortField);
+        OnSortChanged();
+    }
+
+    /// <summary>Column header click: sorts by that column, or reverses the direction if it is already the sort column.</summary>
+    [RelayCommand]
+    private void SortByColumn(string? fieldName)
+    {
+        if (!Enum.TryParse<DeviceSortField>(fieldName, ignoreCase: false, out var field) || !Enum.IsDefined(field))
+        {
+            return;
+        }
+
+        if (field == SortField)
+        {
+            ToggleSortDirection();
+        }
+        else
+        {
+            SortFieldIndex = DeviceSorter.Fields.ToList().IndexOf(field);
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleSortDirection()
+    {
+        SortDescending = !SortDescending;
+        OnSortChanged();
+    }
+
+    private void OnSortChanged()
+    {
+        OnPropertyChanged(nameof(SortSummary));
+        OnPropertyChanged(nameof(SortDirectionText));
+        OnPropertyChanged(nameof(SortDirectionGlyph));
+        OnPropertyChanged(nameof(NameSortGlyph));
+        OnPropertyChanged(nameof(PlatformSortGlyph));
+        OnPropertyChanged(nameof(SerialSortGlyph));
+        OnPropertyChanged(nameof(ModelSortGlyph));
+        OnPropertyChanged(nameof(UserSortGlyph));
+        OnPropertyChanged(nameof(CategorySortGlyph));
+        OnPropertyChanged(nameof(LastCheckInSortGlyph));
+        ApplyFilter();
+    }
+
+    /// <summary>Chevron shown beside the active sort column's header; empty for the others.</summary>
+    private string HeaderGlyph(DeviceSortField field) =>
+        field != SortField ? string.Empty : SortDescending ? "" : "";
 
     /// <summary>Called when the page is shown: loads on first visit and after an action changed tenant data.</summary>
     public async Task EnsureCurrentAsync()
@@ -350,7 +434,8 @@ public sealed partial class DevicesViewModel : ObservableObject
     [
         ("Device name", d => d.DeviceName),
         ("Serial number", d => d.SerialNumber),
-        ("Platform", d => d.Platform.ToDisplayName()),
+        ("Platform", DeviceKinds.PlatformName),
+        ("Device type", d => DeviceKinds.DisplayName(d.Kind)),
         ("OS version", d => d.OsVersion),
         ("Manufacturer", d => d.Manufacturer),
         ("Model", d => d.Model),
@@ -413,7 +498,7 @@ public sealed partial class DevicesViewModel : ObservableObject
         {
             Facets.Add(new FacetGroupViewModel(facet, previous.GetValueOrDefault(facet.Kind, new HashSet<string>()), ApplyFilter)
             {
-                IsExpanded = facet.Kind is FacetKind.Platform or FacetKind.Category or FacetKind.LastSync,
+                IsExpanded = facet.Kind is FacetKind.Platform or FacetKind.DeviceType or FacetKind.Category or FacetKind.LastSync,
             });
         }
 
@@ -429,16 +514,7 @@ public sealed partial class DevicesViewModel : ObservableObject
 
         var selections = Facets.ToDictionary(f => f.Kind, f => (IReadOnlySet<string>)f.Selected);
         var matches = DeviceQuery.Apply(_rows.Values.Select(r => r.Device), SearchText, selections, DateTimeOffset.Now);
-        var culture = StringComparer.CurrentCultureIgnoreCase;
-        IEnumerable<ManagedDeviceInfo> sorted = (DeviceSort)SortIndex switch
-        {
-            DeviceSort.LastCheckInOldest => matches.OrderBy(d => d.LastSyncDateTime ?? DateTimeOffset.MinValue),
-            DeviceSort.LastCheckInNewest => matches.OrderByDescending(d => d.LastSyncDateTime ?? DateTimeOffset.MinValue),
-            DeviceSort.Serial => matches.OrderBy(d => d.SerialNumber, culture),
-            DeviceSort.Category => matches.OrderBy(d => d.DeviceCategoryDisplayName, culture).ThenBy(d => d.DeviceName, culture),
-            _ => matches.OrderBy(d => d.DeviceName, culture),
-        };
-        Rows = sorted.Select(d => _rows[d.Id]).ToList();
+        Rows = DeviceSorter.Sort(matches, SortField, SortDescending).Select(d => _rows[d.Id]).ToList();
         NotifyEmptyState();
     }
 

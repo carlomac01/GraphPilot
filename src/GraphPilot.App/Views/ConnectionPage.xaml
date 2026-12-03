@@ -162,7 +162,7 @@
             <StackPanel>
               <TextBlock Text="Try the demo tenant" Style="{StaticResource CardTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
               <TextBlock Style="{StaticResource CardDescriptionStyle}"
-                         Text="About 250 synthetic Windows, iPad, Mac and Android devices. Every action works end to end without signing in, and nothing leaves this PC." />
+                         Text="About 275 synthetic Windows, Mac, iPad, iPhone, Android and Linux devices. Every action works end to end without signing in, and nothing leaves this PC." />
             </StackPanel>
             <Button Content="Open demo tenant" Command="{x:Bind ViewModel.UseDemoCommand}" AutomationProperties.AutomationId="OpenDemoButton" />
           </StackPanel>

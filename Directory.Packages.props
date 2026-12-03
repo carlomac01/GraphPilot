@@ -1,11 +1,11 @@
 <Project>
-  <!-- Central package management: every NuGet version is pinned here. See docs/DEPENDENCIES.md. -->
+  <!-- Central package management: every NuGet version is pinned here. See DEPENDENCIES.md. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Windows UI (WinUI 3 / Windows App SDK, self-contained). Proprietary Microsoft licence: see docs/DEPENDENCIES.md. -->
+    <!-- Windows UI (WinUI 3 / Windows App SDK, self-contained). Proprietary Microsoft licence: see DEPENDENCIES.md. -->
     <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.5" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
     <!-- Renders the shipped notices and privacy statement inside the app (BSD-2-Clause). -->

@@ -25,7 +25,7 @@ to submit it under the project's licence.
 - If you used an AI assistant, review its output for copied third-party code or licence headers before
   submitting, and mention it in the pull request.
 - New dependencies need a licence review. Permissive licences (MIT, Apache-2.0, BSD, ISC, Zlib) are preferred.
-  Copyleft, custom or unknown licences need maintainer approval. Update [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
+  Copyleft, custom or unknown licences need maintainer approval. Update [DEPENDENCIES.md](DEPENDENCIES.md)
   and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in the same pull request.
 - Images, icons and other assets must be original, or have a verified licence that permits redistribution.
 

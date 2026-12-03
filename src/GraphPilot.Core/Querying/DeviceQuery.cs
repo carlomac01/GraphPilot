@@ -8,6 +8,7 @@ namespace GraphPilot.Core.Querying;
 public enum FacetKind
 {
     Platform,
+    DeviceType,
     Category,
     Model,
     Ownership,
@@ -29,6 +30,7 @@ public static class DeviceQuery
     public static string Title(FacetKind kind) => kind switch
     {
         FacetKind.Platform => "Platform",
+        FacetKind.DeviceType => "Device type",
         FacetKind.Category => "Device category",
         FacetKind.Model => "Model",
         FacetKind.Ownership => "Ownership",
@@ -42,7 +44,8 @@ public static class DeviceQuery
         ArgumentNullException.ThrowIfNull(device);
         return kind switch
         {
-            FacetKind.Platform => device.Platform.ToDisplayName(),
+            FacetKind.Platform => DeviceKinds.PlatformName(device) is { Length: > 0 } name ? name : "Unknown",
+            FacetKind.DeviceType => DeviceKinds.DisplayName(device.Kind),
             FacetKind.Category => OrNone(device.DeviceCategoryDisplayName),
             FacetKind.Model => OrNone(device.Model),
             FacetKind.Ownership => OrNone(device.ManagedDeviceOwnerType),

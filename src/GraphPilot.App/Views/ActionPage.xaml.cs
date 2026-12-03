@@ -64,4 +64,8 @@ public sealed partial class ActionPage : Page
 
         args.Handled = true;
     }
+
+    /// <summary>HyperlinkButton has no Flyout property, so its explanation is an attached flyout opened on click.</summary>
+    private void OnShowAttachedFlyout(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) =>
+        Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase.ShowAttachedFlyout((Microsoft.UI.Xaml.FrameworkElement)sender);
 }

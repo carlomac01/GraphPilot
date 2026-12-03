@@ -8,7 +8,7 @@ Notable user-facing changes for each release are recorded here.
 - WPF (.NET 10, Fluent theme) desktop app: Connection, Devices, Activity, About & privacy pages.
 - Delegated Microsoft Entra sign-in with your own app registration; DPAPI-encrypted token cache; incremental consent for write permissions.
 - Connection diagnostics checklist with plain-language remedies.
-- Demo tenant with about 250 synthetic devices (no network).
+- Demo tenant with about 275 synthetic devices (no network).
 - Device explorer: paged loading, search, filters built from tenant data, details pane, CSV export.
 - Bulk Sync, Rename (naming templates or serial→name list) and Set category, each with preview, confirmation, per-device results and results export.
 - Three routes per action: run in app (Microsoft Graph), PowerShell script (`-WhatIf` supported), Intune admin-center steps with limits.
@@ -18,7 +18,7 @@ Notable user-facing changes for each release are recorded here.
 ### Added (since the WinUI switch)
 - **Categories page**: create, rename and delete Intune device categories, with device counts per category, a dynamic-group warning before renames and deletes, and the matching PowerShell commands and admin-center path.
 - **New category…** on the Set category page creates a category without leaving the action and selects it.
-- **Check status** after any action: reads each device from Intune again (read permission only) and shows, per device, whether the change has reached it. Sync: checked in since the request or still waiting (with last check-in time and Intune's device action status); Rename: new name shown, pending or failed; Set category: category shown. Optional automatic checking every minute for up to 30 minutes, a "not confirmed yet" filter, and status columns in the results export.
+- **Check status** after any action: reads each device from Intune again (read permission only) and shows, per device, whether the change has reached it. Sync: checked in since the request or still waiting (with last check-in time and Intune's device action status); Rename: new name shown, pending or failed; Set category: category shown. Checking starts by itself after each run and repeats every minute for up to 30 minutes (with an explanation of why once a minute), a "not confirmed yet" filter, and status columns in the results export.
 - **Tasks page**: every action you run is kept for the session with a coloured completion bar (confirmed on devices / waiting / failed / not yet confirmed), its state and Open, Check status and Remove buttons; a badge on Tasks shows how many are still active. Tasks keep running and checking while you use other pages, and Open brings back the full results. Nothing is saved to disk.
 
 ### Changed
@@ -33,9 +33,14 @@ Notable user-facing changes for each release are recorded here.
 - Demo tenant data uses an invented company, Northbridge Demo Co.
 - GitHub Actions CI (Release build, tests, vulnerable-package audit, secret scan, unsigned portable builds) and Dependabot.
 
+- **Sort the device list by any column**: select a column heading to sort by it (again to reverse), or pick from 15 fields in the sort menu, including device type, OS version, platform, compliance, ownership, user principal name and enrolment date. Names, serials and versions sort in natural order ("LT-2" before "LT-10"), and devices without a value always come last.
+- **Device symbols**: each device shows a symbol for its kind (desktop, laptop, tablet, phone, Cloud PC, virtual machine, headset, meeting-room device, or computer when the model doesn't say), worked out from the model and OS names, and a tag with its operating system and version (for example Windows 11, iPadOS 18, Android 15, Linux). Operating systems are shown by name, not by brand logo. A new Platform column and a Device type filter and sort field; the details pane, filter headings and action pages show the symbols too; the CSV export gains a Device type column. The demo tenant adds iPhones, Android phones, Cloud PCs, Linux laptops, a Surface Hub, a HoloLens, a Quest headset, a Mac mini, a virtual machine and two more PCs.
+
 ### Fixed
 - A settings file without a "requests at the same time" value fell back to 1 instead of the default of 4.
 - View models moved to a UI-free `GraphPilot.Presentation` project and are now unit-tested (156 tests).
+
+- **Sort the device list by any column**: select a column heading to sort by it (again to reverse), or pick from 15 fields in the sort menu, including device type, OS version, platform, compliance, ownership, user principal name and enrolment date. Names, serials and versions sort in natural order ("LT-2" before "LT-10"), and devices without a value always come last.
 
 ### Fixed
 - You can now leave an action page while changes are being applied; the task carries on and stays on the Tasks page. Closing GraphPilot still asks first if any task is applying changes.

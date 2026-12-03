@@ -62,7 +62,7 @@ GraphPilot is a Windows 11 app for Microsoft Intune admins. It signs in with you
 devices through Microsoft Graph and carries out bulk actions without per-device prompts or scripts to edit.
 
 1. Build and start GraphPilot (see [Building from source](#building-from-source)).
-2. Select **Open demo tenant** to try everything with about 250 synthetic devices. Nothing signs in and nothing
+2. Select **Open demo tenant** to try everything with about 275 synthetic devices. Nothing signs in and nothing
    leaves your PC.
 3. When you are ready for your own tenant, create an app registration (about 3 minutes, see the
    [Intune connection guide][docs-connection]), enter its IDs and select **Sign in and test**.
@@ -99,7 +99,7 @@ check fails, it tells you exactly what to fix.
 
 ![][image-feat-devices]
 
-Filters are built from what is actually in your tenant: platform, device category, model, ownership, compliance and
+Filters are built from what is actually in your tenant: platform, device type, device category, model, ownership, compliance and
 last check-in. Search by device name, serial number, user or model, then select the devices you want to change.
 Export the list to CSV at any time.
 
@@ -316,7 +316,7 @@ Intune, Microsoft Entra, Microsoft Graph, Windows and PowerShell are trademarks 
 [ci-link]: https://github.com/carlomac01/GraphPilot/actions/workflows/ci.yml
 [ci-shield]: https://img.shields.io/github/actions/workflow/status/carlomac01/GraphPilot/ci.yml?branch=main&label=build&labelColor=1E2C3A&style=flat-square
 [contributing]: CONTRIBUTING.md
-[dependencies]: docs/DEPENDENCIES.md
+[dependencies]: DEPENDENCIES.md
 [docs-architecture]: docs/ARCHITECTURE.md
 [docs-connection]: docs/INTUNE-CONNECTION-GUIDE.md
 [docs-decisions]: docs/decisions/

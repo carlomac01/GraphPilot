@@ -20,7 +20,7 @@ Rebuild the UI layer in WinUI 3 with the same structure and design tokens as Com
 ## Consequences
 - Positive: consistent look and feel across both apps; Mica and native Windows 11 controls; view models now testable (105 tests).
 - Negative: no single-file .exe. Releases are a portable folder and zip (about 80 MB per architecture), like CombPilot.
-- Licensing: the Windows App SDK is redistributed under **proprietary Microsoft licence terms** with distributor obligations (section 3(b)). The owner must accept this before any binary release (see `docs/DEPENDENCIES.md`, `THIRD-PARTY-NOTICES.md`).
+- Licensing: the Windows App SDK is redistributed under **proprietary Microsoft licence terms** with distributor obligations (section 3(b)). The owner accepted these terms on 2026-12-03 (see `DEPENDENCIES.md`, `THIRD-PARTY-NOTICES.md`).
 - Provenance: window chrome, window services, the Markdown document viewer and the icon-generator approach are adapted from CombPilot (same author, Apache-2.0), noted in file headers.
 
 ## Revisit conditions

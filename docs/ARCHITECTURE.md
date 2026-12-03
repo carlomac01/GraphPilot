@@ -36,7 +36,7 @@ GraphPilot.slnx
 ```text
 Connection:  ConnectionViewModel → Session.ConnectAsync → MsalAuthService (read scopes)
              → GraphIntuneGateway → ConnectionDiagnostics.RunAsync → checklist
-Explore:     DevicesViewModel (single-flight load) → IIntuneGateway.ListManagedDevicesAsync → DeviceQuery facets/filter/sort
+Explore:     DevicesViewModel (single-flight load) → IIntuneGateway.ListManagedDevicesAsync → DeviceQuery facets/filter, DeviceSorter sort, DeviceKinds device type and OS label (model/OS-name heuristics, display only)
 Act:         ActionViewModel.LoadAsync → ActionPlanner (pure) → ActionPlan
                ├─ Run in app:   Session.EnsureScopesAsync (consent once) → BulkExecutor (concurrency from Settings)
                │                → Session.MarkDataChanged → Devices reloads when shown again
@@ -44,7 +44,7 @@ Act:         ActionViewModel.LoadAsync → ActionPlanner (pure) → ActionPlan
                └─ Admin center: ManualGuide.For(plan)
 Verify:      ActionViewModel.CheckStatus → IIntuneGateway.GetDeviceStatusAsync per accepted device (read scope, bounded
              concurrency) → ActionVerifier.Evaluate (pure; request time from BulkExecutor, 1-minute clock allowance)
-             → per-row status; optional loop every minute, max 30 minutes, stops when all final or on leaving the page.
+             → per-row status; automatic loop every minute, started after each run (and by Check status while devices wait), max 30 minutes, stops when all final or when the task is removed.
 Categories:  CategoriesViewModel → IIntuneGateway.List/Create/Update/DeleteDeviceCategoryAsync (ReadWrite scope, consent once)
              → device counts from DevicesViewModel data → Session.MarkDataChanged (devices reload: names changed)
              Creates are not retried after server errors (could duplicate); DeviceCategoryRules validates names.

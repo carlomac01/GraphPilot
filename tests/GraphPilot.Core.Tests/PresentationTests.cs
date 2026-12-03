@@ -195,7 +195,7 @@ public class ViewModelTests
                 .Where(d => d.Platform == DevicePlatform.Windows).Take(10).ToList();
             var settings = new MemorySettings(new AppSettings { DefaultRoute = ActionRoute.PowerShell, Concurrency = 2 });
             var ui = new FakeUi();
-            var vm = new ActionViewModel(session, ui, ui, ui, ui, settings, new TaskHistory(), NullLogger<ActionViewModel>.Instance);
+            var vm = new ActionViewModel(session, ui, ui, ui, ui, settings, new TaskHistory(), NullLogger<ActionViewModel>.Instance) { CheckAutomaticallyAfterRun = false };
 
             await vm.LoadAsync(BulkActionKind.Rename, devices);
             vm.TemplateText = "PC-{serial}";
@@ -305,7 +305,7 @@ public class ViewModelTests
 
             await session.UseDemoAsync();
             await vm.RefreshAsync();
-            Assert.Equal(250, vm.Rows.Count);
+            Assert.Equal(277, vm.Rows.Count);
 
             vm.SearchText = "iPad";
             Assert.All(vm.Rows, r => Assert.Contains("iPad", r.Model, StringComparison.Ordinal));
@@ -345,7 +345,7 @@ public class AppDocumentTests
     [Theory]
     [InlineData("PRIVACY.md", "PRIVACY.md")]
     [InlineData("./THIRD-PARTY-NOTICES.md#fonts", "THIRD-PARTY-NOTICES.md")]
-    [InlineData("docs/DEPENDENCIES.md", "DEPENDENCIES.md")]
+    [InlineData("DEPENDENCIES.md", "DEPENDENCIES.md")]
     public void MapsShippedDocumentLinks(string link, string expected) => Assert.Equal(expected, AppDocument.FromLink(link)?.FileName);
 
     [Theory]

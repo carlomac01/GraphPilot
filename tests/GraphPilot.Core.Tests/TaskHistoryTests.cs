@@ -22,8 +22,9 @@ public class TaskHistoryTests
         return (session, temp, new FakeUi(), new TaskHistory(), devices);
     }
 
+    /// <summary>Automatic checking is off so tests can step through checks themselves.</summary>
     private static ActionViewModel NewAction(Session session, FakeUi ui, TaskHistory history) =>
-        new(session, ui, ui, ui, ui, new MemorySettings(), history, NullLogger<ActionViewModel>.Instance);
+        new(session, ui, ui, ui, ui, new MemorySettings(), history, NullLogger<ActionViewModel>.Instance) { CheckAutomaticallyAfterRun = false };
 
     private static async Task<ActionViewModel> RunSyncAsync(Session session, FakeUi ui, TaskHistory history, IReadOnlyList<ManagedDeviceInfo> devices)
     {
@@ -73,10 +74,14 @@ public class TaskHistoryTests
             Assert.Contains("2 of 2 accepted by Intune · not checked", vm.ProgressLegend, StringComparison.Ordinal);
             Assert.Equal("Sent · not checked", vm.TaskStateText);
 
+            vm.Delay = (_, ct) => Task.Delay(Timeout.Infinite, ct);
             await vm.CheckStatusCommand.ExecuteAsync(null);
 
             Assert.Equal((1d, 1d, 0d, 0d), (vm.ProgressConfirmed, vm.ProgressWaiting, vm.ProgressFailed, vm.ProgressPending));
             Assert.Contains("1 of 2 checked in (50%) · 1 waiting", vm.ProgressLegend, StringComparison.Ordinal);
+            Assert.Equal("Checking automatically", vm.TaskStateText);
+
+            vm.StopChecking();
             Assert.Equal("Waiting for devices", vm.TaskStateText);
             Assert.Equal(StatusSeverity.Success, vm.ProgressDoneSeverity);
         }

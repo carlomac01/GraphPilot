@@ -338,6 +338,39 @@ public sealed class DemoIntuneGateway : IIntuneGateway
             devices.Add(Make("Android", "14", "Samsung", "Galaxy Tab A9", Serial("R9", 9), $"Android_{i + 1}", null, numberedUser: false, supervised: null, owner: i < 4 ? "company" : "personal"));
         }
 
+        // Other kinds of device, added after the groups above so those keep the same generated values.
+        for (var i = 0; i < 8; i++)
+        {
+            devices.Add(Make("iOS", "18." + random.Next(0, 6).ToString(CultureInfo.InvariantCulture), "Apple", i < 5 ? "iPhone 15" : "iPhone 16", Serial("G6T", 9),
+                "iPhone", null, numberedUser: false, supervised: true));
+        }
+
+        for (var i = 0; i < 6; i++)
+        {
+            devices.Add(Make("Android", "15", "Google", "Pixel 8", Serial("3B", 10), $"Android_{i + 7}", null, numberedUser: false, supervised: null, owner: i < 4 ? "company" : "personal"));
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            devices.Add(Make("Windows", "10.0.26100." + random.Next(2000, 4500).ToString(CultureInfo.InvariantCulture), "Microsoft Corporation",
+                "Cloud PC Enterprise 2vCPU/8GB/128GB", Serial("CPC", 9), $"CPC-NB-{Serial(string.Empty, 5)}", null, numberedUser: false, supervised: null));
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            devices.Add(Make("Linux", "24.04", "Dell Inc.", "XPS 13 9340", Serial("DL", 7), $"DEV-LNX-{i + 1:00}", null, numberedUser: false, supervised: null));
+        }
+
+        devices.Add(Make("Windows", "10.0.22631.4890", "Microsoft Corporation", "Surface Hub 3", Serial("0H", 10), "HUB-BOARDROOM", null, numberedUser: false, supervised: null));
+        devices.Add(Make("Windows", "10.0.22621.1399", "Microsoft Corporation", "HoloLens 2", Serial("0K", 10), "HL2-DESIGN-01", null, numberedUser: false, supervised: null));
+        devices.Add(Make("Android", "12", "Oculus", "Quest 3", Serial("2G", 12), "QUEST-TRAINING-01", null, numberedUser: false, supervised: null));
+        devices.Add(Make("macOS", "15.3", "Apple", "Mac mini (M2, 2023)", Serial("H2W", 9), "MAC-MINI-01", null, numberedUser: false, supervised: null));
+        devices.Add(Make("Windows", "10.0.26100.3194", "Microsoft Corporation", "Virtual Machine", Serial("VM", 10), "TEST-VM-01", null, numberedUser: false, supervised: null));
+        devices.Add(Make("Windows", "10.0.19045.5371", "HP", "HP EliteDesk 800 G6 Desktop Mini PC", Serial("CZC", 7), "RECEPTION-PC", null, numberedUser: false, supervised: null));
+
+        // Lenovo reports a machine-type code as the model, so the app can't tell desktop from laptop: shown as "Computer".
+        devices.Add(Make("Windows", "10.0.26100.3194", "LENOVO", "21HD003MUS", Serial("PF", 6), "BUILD-PC-01", null, numberedUser: false, supervised: null));
+
         return devices;
     }
 

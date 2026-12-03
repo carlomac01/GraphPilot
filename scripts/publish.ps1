@@ -47,9 +47,11 @@ foreach ($notice in @('LICENSE', 'NOTICE')) {
 foreach ($rid in $Runtime) {
     $out = Join-Path $outRoot $rid
     if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
+    # ContinuousIntegrationBuild turns on PathMap (Directory.Build.props), so local builds don't embed this PC's folder
+    # paths in the binaries, exactly as CI builds don't.
     Invoke-DotNet -Arguments @(
         'publish', $project, '--configuration', 'Release', '--runtime', $rid, '--self-contained', 'true',
-        '-p:DebugType=none', '--output', $out, '--nologo'
+        '-p:DebugType=none', '-p:ContinuousIntegrationBuild=true', '--output', $out, '--nologo'
     ) -Purpose "Publish $rid"
 
     foreach ($required in @('GraphPilot.exe', 'GraphPilot.pri', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'PRIVACY.md', 'licenses\WindowsAppSDK\LICENSE.txt', 'licenses\dotnet\LICENSE.txt')) {

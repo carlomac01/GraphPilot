@@ -1,5 +1,5 @@
 | FR-013 | Task history for the session | Every run is listed on the Tasks page (newest first) with a segmented progress bar, state, start time and tenant; Open restores the results; runs and checks continue in the background; checks only against the tenant the task ran in; in memory only |
-| FR-012 | Check whether an action reached the devices | After a run, Check status re-reads accepted devices (read scope only) and shows Confirmed / Waiting / Failed / Not in Intune / Couldn't check with the evidence (times, Intune device action status) and next steps; optional auto-check every minute up to 30 minutes; filter to unconfirmed; status in results CSV |
+| FR-012 | Check whether an action reached the devices | After a run, Check status re-reads accepted devices (read scope only) and shows Confirmed / Waiting / Failed / Not in Intune / Couldn't check with the evidence (times, Intune device action status) and next steps; automatic check every minute after each run, up to 30 minutes, with an in-app explanation of why it is once a minute; filter to unconfirmed; status in results CSV |
 | FR-010 | Manage device categories | Create, rename, delete; names validated (no duplicates); device count per category; rename and delete confirmed with a dynamic-group warning; PowerShell and admin-center equivalents shown |
 | FR-011 | Usable at any window size | From the minimum window size (640×560) up, no control is clipped: commands overflow into a "More" menu, side panes collapse, tables scroll sideways, action pages scroll |
 # Product Brief — GraphPilot
@@ -35,8 +35,8 @@ Intune / Microsoft Endpoint administrators (IT teams in small and mid-sized orga
 |---|---|---|
 | FR-001 | Delegated sign-in with the tenant's own app registration | Tenant + client ID validated locally; system-browser sign-in; clear errors for common Entra failures |
 | FR-002 | Connection diagnostics | Six checks (tenant, account, device read, category read, two action permissions) with pass/warn/fail and a remedy |
-| FR-003 | Demo tenant | ~250 synthetic devices; all features usable; no network calls |
-| FR-004 | Device explorer | Paged load with progress; search; facets built from loaded data; details pane; CSV export |
+| FR-003 | Demo tenant | ~275 synthetic devices of every kind (laptops, desktops, tablets, phones, Cloud PCs, Linux, headsets, meeting-room devices); all features usable; no network calls |
+| FR-004 | Device explorer | Paged load with progress; search; facets built from loaded data; details pane; CSV export; a device-type symbol (from model and OS names) and an OS name-and-version tag per device; OS shown by name, never by brand logo |
 | FR-005 | Bulk sync | Preview, confirm, execute, results |
 | FR-006 | Bulk rename | Template tokens (`{serial}`, `{serial:-N}`, `{serial:N+}`, `{serial:N}`, `{user}`, `{seq:N}`) or pasted serial→name list; platform name rules; duplicates flagged |
 | FR-007 | Bulk set category | Category list read from tenant; devices already in the category skipped |

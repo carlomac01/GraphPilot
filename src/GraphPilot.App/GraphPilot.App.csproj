@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -50,7 +50,7 @@
     <Content Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\PRIVACY.md" Link="PRIVACY.md" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\..\docs\DEPENDENCIES.md" Link="DEPENDENCIES.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\DEPENDENCIES.md" Link="DEPENDENCIES.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Licence terms and notices of redistributed Microsoft components travel with every build. -->

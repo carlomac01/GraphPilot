@@ -343,7 +343,7 @@ public class ExecutorResilienceTests
 public class LogSanitizerTests
 {
     [Theory]
-    [InlineData("AADSTS50020: User account 'jane.doe@contoso.com' does not exist", "AADSTS50020: User account '<redacted-email>' does not exist")]
+    [InlineData("AADSTS50020: User account 'jane.doe@northbridge.example' does not exist", "AADSTS50020: User account '<redacted-email>' does not exist")]
     [InlineData("line1\r\nFAKE [Error] entry\nx", "line1 FAKE [Error] entry x")]
     [InlineData("PC-01 renamed", "PC-01 renamed")]
     [InlineData(null, "")]

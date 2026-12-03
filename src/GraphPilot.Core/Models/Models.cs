@@ -25,6 +25,9 @@ public sealed record ManagedDeviceInfo
 
     /// <summary>Normalised platform used for validation rules.</summary>
     public DevicePlatform Platform => DevicePlatformExtensions.FromOperatingSystem(OperatingSystem);
+
+    /// <summary>Form factor (laptop, phone and so on), worked out from the model and OS names; for display only.</summary>
+    public DeviceKind Kind => DeviceKinds.Of(this);
 }
 
 public sealed record DeviceCategory(string Id, string DisplayName, string? Description);

@@ -126,6 +126,19 @@ function Start-App([string]$dataDirectory, [string]$theme) {
     [pscustomobject]@{ Process = $process; Window = $window }
 }
 
+function Set-Sort($window, [string]$field) {
+    $combo = Find-ById $window 'SortFieldCombo'
+    $expand = $combo.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+    $expand.Expand()
+    Start-Sleep -Milliseconds 700
+    $condition = New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, $field)
+    $option = $combo.FindFirst('Descendants', $condition)
+    if (-not $option) { throw "Sort field '$field' not found." }
+    $option.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $expand.Collapse()
+    Start-Sleep -Milliseconds 800
+}
+
 function Stop-App($session) {
     try { $session.Window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() } catch { }
     if (-not $session.Process.WaitForExit(10000)) { $session.Process.Kill() }
@@ -149,6 +162,8 @@ try {
             Set-Navigation $session.Window 'NavDevices'
             Find-ById $session.Window 'DeviceList' 30 | Out-Null
             Start-Sleep -Seconds 2
+            # Sorted by device type, the first screen shows the different kinds of device and their symbols.
+            Set-Sort $session.Window 'Device type'
             Invoke-Element $session.Window 'SelectAllShown'
             Save-Window $session "devices-$suffix"
 
