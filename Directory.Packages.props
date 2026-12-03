@@ -7,7 +7,7 @@
   <ItemGroup>
     <!-- Windows UI (WinUI 3 / Windows App SDK, self-contained). Proprietary Microsoft licence: see DEPENDENCIES.md. -->
     <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.6.5" />
-    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
+    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <!-- Renders the shipped notices and privacy statement inside the app (BSD-2-Clause). -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
