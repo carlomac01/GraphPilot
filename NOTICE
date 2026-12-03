@@ -1,0 +1,13 @@
+GraphPilot
+Copyright 2026 Carlo Cunanan
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The GraphPilot source code and artwork in this repository are original works of Carlo Cunanan. Some user-interface
+code is adapted from CombPilot, also by Carlo Cunanan and licensed under the Apache License, Version 2.0.
+Binary distributions of GraphPilot also contain third-party components that are licensed separately by their
+owners; see THIRD-PARTY-NOTICES.md and the "licenses" folder of the distribution.
+
+GraphPilot is an independent project and is not affiliated with, sponsored by or endorsed by Microsoft
+Corporation. Microsoft, Intune, Microsoft Entra, Microsoft Graph, Windows, PowerShell and WinUI are trademarks of
+the Microsoft group of companies.

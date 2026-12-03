@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="GraphPilot.App.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="using:GraphPilot.App"
+    xmlns:vm="using:GraphPilot.Presentation.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid>
+    <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="16">
+      <TextBlock Text="About" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
+
+      <Border Style="{StaticResource CardStyle}">
+        <Grid ColumnSpacing="20">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Image Source="ms-appx:///Assets/AppIcon.png" Width="72" Height="72" VerticalAlignment="Top" AutomationProperties.AccessibilityView="Raw" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <TextBlock Text="{x:Bind vm:AboutViewModel.ProductName}" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock Style="{StaticResource CardDescriptionStyle}" AutomationProperties.AutomationId="AboutVersion">
+              <Run Text="Version" />
+              <Run Text="{x:Bind vm:AboutViewModel.Version}" />
+              <Run Text="· pre-release" />
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Query your Intune devices, then sync, rename or re-categorise hundreds at once: previewed first, applied with one confirmation. Every action can also be done as a PowerShell script or step by step in the Intune admin center." />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Licences" Style="{StaticResource CardTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}" Text="{x:Bind vm:AboutViewModel.LicenceText}" />
+          <!-- One full-width row per document, in the style of Windows 11 Settings. -->
+          <StackPanel Spacing="4" Margin="0,4,0,0">
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenLicenceCommand}"
+                    Visibility="{x:Bind app:Converters.VisibleIf(vm:AboutViewModel.HasLicence)}"
+                    AutomationProperties.AutomationId="AboutLicenceButton" AutomationProperties.Name="Licence">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE8A5;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Licence" />
+                  <TextBlock Text="The terms GraphPilot is shared under" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenNoticesCommand}"
+                    AutomationProperties.AutomationId="AboutNoticesButton" AutomationProperties.Name="Third-party notices">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE8F1;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Third-party notices" />
+                  <TextBlock Text="Licences of the components included with GraphPilot" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenDependenciesCommand}"
+                    AutomationProperties.AutomationId="AboutDependenciesButton" AutomationProperties.Name="Dependencies">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE71D;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Dependencies" />
+                  <TextBlock Text="Every package GraphPilot uses, with its version and licence" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+            <Button Style="{StaticResource DocumentRowButtonStyle}" Command="{x:Bind ViewModel.OpenPrivacyCommand}"
+                    AutomationProperties.AutomationId="AboutPrivacyButton" AutomationProperties.Name="Privacy statement">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE72E;" FontSize="18" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Privacy statement" />
+                  <TextBlock Text="What GraphPilot connects to, what it stores on this PC and for how long" Style="{StaticResource CardDescriptionStyle}" />
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Disclaimer" Style="{StaticResource CardTitleStyle}" AutomationProperties.HeadingLevel="Level2" />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}"
+                     Text="GraphPilot is an independent project and is not affiliated with, sponsored by or endorsed by Microsoft. Microsoft, Microsoft Intune, Microsoft Entra, Microsoft Graph, Windows and PowerShell are trademarks of the Microsoft group of companies." />
+          <TextBlock Style="{StaticResource CardDescriptionStyle}"
+                     Text="GraphPilot is pre-release software provided as is, without warranty. Bulk changes affect real devices: review every preview before applying it. Renaming uses a Microsoft Graph beta API that Microsoft may change." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</Page>

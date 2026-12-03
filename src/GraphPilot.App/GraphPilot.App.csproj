@@ -1,0 +1,80 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>GraphPilot.App</RootNamespace>
+    <AssemblyName>GraphPilot</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <UseWinUI>true</UseWinUI>
+    <!-- Required by source-generated P/Invoke (LibraryImport); no unsafe code is written by hand. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(PROCESSOR_ARCHITECTURE)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+
+    <!-- Unpackaged (portable) build with the Windows App SDK runtime included: nothing to install on user devices. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+
+    <!-- WinRT interop generated code is not trim-safe enough to justify trimming for a desktop app. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GraphPilot.Core\GraphPilot.Core.csproj" />
+    <ProjectReference Include="..\GraphPilot.Presentation\GraphPilot.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Notices and the privacy statement ship with every build and can be read offline on the About page. -->
+    <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\PRIVACY.md" Link="PRIVACY.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\DEPENDENCIES.md" Link="DEPENDENCIES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Licence terms and notices of redistributed Microsoft components travel with every build. -->
+  <PropertyGroup>
+    <WindowsAppSdkNoticeVersion>2.6.5</WindowsAppSdkNoticeVersion>
+    <WebView2NoticeVersion>1.0.3719.77</WebView2NoticeVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.winui\$(WindowsAppSdkNoticeVersion)\license.txt" Link="licenses\WindowsAppSDK\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.winui\$(WindowsAppSdkNoticeVersion)\NOTICE.txt" Link="licenses\WindowsAppSDK\NOTICE-WinUI.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NuGetPackageRoot)microsoft.windowsappsdk.winui\$(WindowsAppSdkNoticeVersion)\NOTICE.txt')" />
+    <Content Include="$(NuGetPackageRoot)microsoft.windowsappsdk.base\$(WindowsAppSdkNoticeVersion)\NOTICE.txt" Link="licenses\WindowsAppSDK\NOTICE-Base.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NuGetPackageRoot)microsoft.windowsappsdk.base\$(WindowsAppSdkNoticeVersion)\NOTICE.txt')" />
+    <Content Include="$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\LICENSE.txt" Link="licenses\WebView2\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\LICENSE.txt')" />
+    <Content Include="$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\NOTICE.txt" Link="licenses\WebView2\NOTICE.txt" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2NoticeVersion)\NOTICE.txt')" />
+  </ItemGroup>
+
+  <!-- Self-contained builds redistribute the .NET runtime: include its licence and third-party notices. -->
+  <Target Name="IncludeDotNetRuntimeNotices" AfterTargets="ResolveFrameworkReferences" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_GraphPilotRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <Content Include="%(_GraphPilotRuntimePack.PackageDirectory)\LICENSE.TXT" Link="licenses\dotnet\LICENSE.txt"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="%(_GraphPilotRuntimePack.PackageDirectory)\THIRD-PARTY-NOTICES.TXT" Link="licenses\dotnet\THIRD-PARTY-NOTICES.txt"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GraphPilot.App/GraphPilot.App.csproj" />
+    <Project Path="src/GraphPilot.Core/GraphPilot.Core.csproj" />
+    <Project Path="src/GraphPilot.Presentation/GraphPilot.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GraphPilot.Core.Tests/GraphPilot.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AssetGenerator/AssetGenerator.csproj" />
+  </Folder>
+</Solution>

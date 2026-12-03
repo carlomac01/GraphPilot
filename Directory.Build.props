@@ -1,0 +1,27 @@
+<Project>
+  <!-- Shared build settings for every project in the GraphPilot solution. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- Release builds never embed this machine's folder layout (PDB and source paths become /_/). -->
+    <PathMap Condition="'$(ContinuousIntegrationBuild)' == 'true'">$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+
+    <!-- Product metadata -->
+    <Product>GraphPilot</Product>
+    <Version>0.1.0</Version>
+    <Authors>Carlo Cunanan</Authors>
+    <Company>Carlo Cunanan</Company>
+    <Copyright>Copyright (c) 2026 Carlo Cunanan</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <NeutralLanguage>en-AU</NeutralLanguage>
+  </PropertyGroup>
+</Project>

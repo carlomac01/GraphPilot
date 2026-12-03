@@ -1,0 +1,69 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+
+# Assistant and template material - kept on this PC, never published.
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+FIRST-PROMPT.md
+TEMPLATE-MANIFEST.json
+setup/
+docs/AI-*.md
+docs/CLAUDE-CODE-SETUP.md
+docs/ENGINEERING-STANDARDS.md
+docs/release/
+docs/README-STYLE.md
+docs/START-HERE.md
+scripts/Test-PublishReadiness.ps1
+.publish-scan.local.txt
+
+# Private local material - never commit or publish
+/reference/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+secrets/
+
+# Signing material - never commit
+*.pfx
+*.p12
+*.snk
+*.cer
+*.key
+*.pem
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local packaging output
+publish/
+*.msix
+*.msixbundle
+
+# Graphify generated knowledge-graph artifacts
+/graphify-out/
+
+# Local test results and exports
+*.csv
