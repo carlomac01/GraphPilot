@@ -18,7 +18,7 @@ CLAUDE.local.md
 .claude/
 FIRST-PROMPT.md
 TEMPLATE-MANIFEST.json
-setup/
+/setup/
 docs/AI-*.md
 docs/CLAUDE-CODE-SETUP.md
 docs/ENGINEERING-STANDARDS.md

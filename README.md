@@ -208,16 +208,33 @@ The [Intune connection guide][docs-connection] walks through the app registratio
 
 ## <img src="docs/images/icons/installation.svg" height="34" align="top" alt=""> Installation
 
-GraphPilot is pre-release and has no published downloads yet. Build it from source (below), then install it for
-your Windows account with a Start menu shortcut:
+Download an installer from the [latest release][releases-link] (64-bit Windows 10 or 11, x64):
+
+- **`GraphPilot-<version>-x64-Setup.exe`**: double-click it, select **OK**, and GraphPilot is installed with a Start
+  menu shortcut.
+- **`GraphPilot-<version>-x64.msi`**: the same installation as a Windows Installer package, for example for scripts.
+
+Both install for your Windows account only, into `%LOCALAPPDATA%\Programs\GraphPilot`, with no administrator rights.
+Installing a newer version upgrades the old one and keeps your settings and sign-in. Uninstall from **Settings >
+Apps**; your settings, sign-in cache and logs in `%LOCALAPPDATA%\GraphPilot` are left in place (delete that folder,
+or use **All GraphPilot data** on the app's Settings page first, to remove them).
+
+The installers are **not code-signed**, so Windows SmartScreen may warn that the app is unrecognised: select
+**More info**, then **Run anyway**. Check the download against the SHA-256 checksum in the release notes first:
 
 ```powershell
-./scripts/publish.ps1          # portable zip per architecture, CycloneDX SBOM and SHA256SUMS.txt in artifacts/release
-./scripts/install-local.ps1    # install the published build for your user
+Get-FileHash .\GraphPilot-1.0.0-x64-Setup.exe -Algorithm SHA256
 ```
 
-No administrator rights are needed. `./scripts/install-local.ps1 -Uninstall` removes it again (add `-RemoveData` to
-also delete settings, the sign-in cache and logs).
+For unattended installs:
+
+```powershell
+.\GraphPilot-1.0.0-x64-Setup.exe /silent                     # current user, no windows; exit code 0 = installed
+msiexec /i GraphPilot-1.0.0-x64.msi /qn                         # current user
+msiexec /i GraphPilot-1.0.0-x64.msi /qn ALLUSERS=1 MSIINSTALLPERUSER=""   # all users, Program Files (needs admin)
+```
+
+To build the installers yourself, run `./scripts/publish.ps1` (see [Building from source](#building-from-source)).
 
 <div align="right">
 
@@ -239,6 +256,10 @@ dotnet test --solution GraphPilot.slnx
 
 Then start `src/GraphPilot.App/bin/Debug/net10.0-windows10.0.19041.0/win-x64/GraphPilot.exe` (`win-arm64` on Arm
 PCs). Set `GRAPHPILOT_DATA_DIR` to use a separate data folder.
+
+`./scripts/publish.ps1` builds the release files into `artifacts/release` from a committed tree: per architecture, a
+Setup.exe, an .msi and a portable zip, plus a CycloneDX SBOM and `SHA256SUMS.txt`. `./scripts/install-local.ps1`
+installs a published build for your user without an installer (`-Uninstall` removes it).
 
 The README pictures are generated too: `./scripts/Capture-Screenshots.ps1` drives the app over the demo tenant, and
 `./scripts/Render-ReadmeArt.ps1` frames the screenshots. `./scripts/Test-Accessibility.ps1` drives it the same way to
@@ -276,9 +297,9 @@ GraphPilot is free, open-source software maintained by one person in their spare
 without warranty of any kind**, as set out in sections 7 and 8 of the [Apache License 2.0][licence-link]. This does
 not limit any rights you have under consumer law that cannot be excluded.
 
-- **Status:** pre-release (0.1.0), actively developed.
-- **Tested on:** Windows 11 ARM64. x64 builds are produced by CI but not yet tested by hand. Windows 10 may work but
-  is not tested.
+- **Status:** 1.0.0, actively developed.
+- **Tested on:** Windows 11 Arm64 (the x64 installers were tested there under x64 emulation, not on an x64 PC).
+  Windows 10 may work but is not tested.
 - **Verified so far:** sign-in and the connection checks against a live tenant; bulk actions and category management
   against the demo tenant only. Screen-reader names, keyboard use, high contrast, and 125%, 150% and 200% scaling
   were checked with `./scripts/Test-Accessibility.ps1`; a spoken Narrator walkthrough has not been done yet.
@@ -336,6 +357,7 @@ Intune, Microsoft Entra, Microsoft Graph, Windows and PowerShell are trademarks 
 [image-feat-open-source]: docs/images/feature-open-source.png
 [image-feat-themes]: docs/images/feature-themes.png
 [issues-new]: https://github.com/carlomac01/GraphPilot/issues/new
+[releases-link]: https://github.com/carlomac01/GraphPilot/releases/latest
 [licence-link]: LICENSE
 [licence-shield]: https://img.shields.io/badge/licence-Apache--2.0-3F6485?labelColor=1E2C3A&style=flat-square
 [notice]: NOTICE
@@ -343,7 +365,7 @@ Intune, Microsoft Entra, Microsoft Graph, Windows and PowerShell are trademarks 
 [privacy-link]: PRIVACY.md
 [privacy-shield]: https://img.shields.io/badge/telemetry-none-A9BCCB?labelColor=1E2C3A&style=flat-square
 [security-link]: SECURITY.md
-[status-shield]: https://img.shields.io/badge/status-pre--release-A9BCCB?labelColor=1E2C3A&style=flat-square
+[status-shield]: https://img.shields.io/badge/status-1.0.0-A9BCCB?labelColor=1E2C3A&style=flat-square
 [support-link]: #support-and-warranty
 [third-party]: THIRD-PARTY-NOTICES.md
 [winui-link]: https://learn.microsoft.com/windows/apps/winui/winui3/

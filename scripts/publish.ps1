@@ -39,6 +39,9 @@ $releaseRoot = Join-Path $root 'artifacts\release'
 New-Item -ItemType Directory -Force -Path $outRoot, $releaseRoot | Out-Null
 $project = Join-Path $root 'src\GraphPilot.App\GraphPilot.App.csproj'
 $checksums = @()
+$msiBuilder = Join-Path $root 'installer\MsiBuilder\MsiBuilder.csproj'
+$setupProject = Join-Path $root 'installer\Setup\Setup.csproj'
+$appIcon = Join-Path $root 'src\GraphPilot.App\Assets\AppIcon.ico'
 
 foreach ($notice in @('LICENSE', 'NOTICE')) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $notice))) { throw "The repository has no $notice file: builds without it must not be distributed." }
@@ -64,6 +67,32 @@ foreach ($rid in $Runtime) {
     [System.IO.Compression.ZipFile]::CreateFromDirectory($out, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     $checksums += "$hash  $(Split-Path -Leaf $zip)"
+
+    # Installers: an .msi built with Windows' own msi.dll and makecab (installer/MsiBuilder), and a Setup.exe that
+    # carries that .msi and installs it (installer/Setup). Both install per user without administrator rights.
+    $arch = $rid -replace '^win-', ''
+    $msi = Join-Path $releaseRoot "GraphPilot-$version-$arch.msi"
+    Invoke-DotNet -Arguments @(
+        'run', '--project', $msiBuilder, '--configuration', 'Release', '--',
+        '--source', $out, '--output', $msi, '--version', $version, '--icon', $appIcon, '--platform', $arch
+    ) -Purpose "Build the $arch .msi"
+
+    $setupOut = Join-Path $outRoot "setup-$rid"
+    if (Test-Path -LiteralPath $setupOut) { Remove-Item -LiteralPath $setupOut -Recurse -Force }
+    Invoke-DotNet -Arguments @(
+        'publish', $setupProject, '--configuration', 'Release', '--runtime', $rid, '--self-contained', 'true',
+        '-p:PublishSingleFile=true', '-p:PublishTrimmed=true', '-p:EnableCompressionInSingleFile=true',
+        '-p:DebugType=none', '-p:ContinuousIntegrationBuild=true', '--output', $setupOut, '--nologo'
+    ) -Purpose "Publish the $arch setup program"
+    $setup = Join-Path $releaseRoot "GraphPilot-$version-$arch-Setup.exe"
+    Invoke-DotNet -Arguments @(
+        'run', '--project', $msiBuilder, '--configuration', 'Release', '--',
+        'bundle', '--setup', (Join-Path $setupOut 'GraphPilot-Setup.exe'), '--msi', $msi, '--output', $setup
+    ) -Purpose "Build the $arch Setup.exe"
+
+    foreach ($installer in @($setup, $msi)) {
+        $checksums += "$((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant())  $(Split-Path -Leaf $installer)"
+    }
 }
 
 # CycloneDX SBOM of the app's NuGet packages, from the local tool manifest (dotnet-tools.json): no global install.
@@ -83,4 +112,4 @@ $sumFile = Join-Path $releaseRoot 'SHA256SUMS.txt'
 Set-Content -LiteralPath $sumFile -Value $checksums -Encoding ascii
 Write-Host "`nVersion $version, source commit: $commit" -ForegroundColor Cyan
 Get-Content -LiteralPath $sumFile
-Write-Host "`nArtifacts are UNSIGNED local builds in $releaseRoot. Run GraphPilot.exe from the unzipped folder. This script does not upload or publish anything." -ForegroundColor Yellow
+Write-Host "`nArtifacts are UNSIGNED local builds in $releaseRoot. Install with the Setup.exe or .msi, or run GraphPilot.exe from an unzipped portable folder. This script does not upload or publish anything." -ForegroundColor Yellow

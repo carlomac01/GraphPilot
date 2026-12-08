@@ -1,6 +1,6 @@
 # Privacy Notice — GraphPilot
 
-_Last updated: 2026-12-02 (pre-release, version 0.1.0)._
+_Last updated: 2026-12-08 (version 1.0.0). The installers make no network connections._
 
 GraphPilot is a desktop application that runs on your PC. The project operates **no servers, accounts, analytics, telemetry or crash reporting**. The project maintainer receives no data from your use of GraphPilot.
 

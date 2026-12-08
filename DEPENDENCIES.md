@@ -17,6 +17,9 @@ Last reviewed: 2026-12-02 (WinUI 3 build). Versions are pinned centrally in `Dir
 | System.Security.Cryptography.ProtectedData | 4.5.0 | Transitive | .NET Foundation | MIT (bundled LICENSE.TXT verified) | Keep notice | Old (2018), no known vulnerabilities |
 | Microsoft.Extensions.DependencyInjection, Logging (+ Abstractions, Options, Primitives) | 10.0.15 | Direct / transitive | Microsoft | MIT | Keep notice | |
 | .NET runtime | 10.0.15 | Self-contained | .NET Foundation | MIT + third-party notices | Ship `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` (done via csproj target) | |
+| .NET runtime (trimmed, inside `GraphPilot-<version>-<arch>-Setup.exe`) | 10.0.15 | Self-contained | .NET Foundation | MIT + third-party notices | Same notices; the setup program installs them in `licenses\dotnet` | The setup program itself is project code (`installer/Setup`) |
+
+The `.msi` contains only the files listed above. It is written by project code (`installer/MsiBuilder`) using Windows Installer (`msi.dll`) and `makecab.exe`, which are part of Windows and are not redistributed. No third-party installer toolkit is used.
 
 Vulnerability scan (`dotnet list package --vulnerable --include-transitive`, 2026-12-02): none reported.
 
@@ -26,6 +29,7 @@ Vulnerability scan (`dotnet list package --vulnerable --include-transitive`, 202
 | Microsoft.Windows.SDK.BuildTools (+ .MSIX) | 10.0.28000.3231 / 1.7.251221100 | Windows SDK licence (https://aka.ms/WinSDKLicenseURL) | XAML/PRI build tooling |
 | CycloneDX (.NET tool, `dotnet-tools.json`) | 6.3.2 | Apache-2.0 | SBOM generation |
 | tools/AssetGenerator (project) | n/a | Project code | Uses WPF only to render the icon; not shipped |
+| installer/MsiBuilder (project) | n/a | Project code | Builds the `.msi` and appends it to the setup program; not shipped |
 
 ## Development and test only (not shipped)
 | Package | Version | Licence (nuspec) | Notes |

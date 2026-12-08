@@ -2,7 +2,13 @@
 
 Notable user-facing changes for each release are recorded here.
 
-## Unreleased: 0.1.0 (milestone 1, local only)
+## 1.0.0 (2026-12-08)
+
+First public release.
+
+### Added (installers)
+- **`GraphPilot-1.0.0-x64-Setup.exe`** and **`GraphPilot-1.0.0-x64.msi`**: install GraphPilot for the current user (`%LOCALAPPDATA%\Programs\GraphPilot`) with a Start menu shortcut and an entry in Settings > Apps, without administrator rights. Newer versions upgrade older ones and keep settings and sign-in; downgrades are refused. `/silent` on the Setup.exe and `msiexec /qn` install unattended; `ALLUSERS=1` installs the .msi for all users.
+- The installers are built with project code and Windows' own Windows Installer and makecab (`installer/`); no third-party installer toolkit. They are not code-signed.
 
 ### Added
 - WPF (.NET 10, Fluent theme) desktop app: Connection, Devices, Activity, About & privacy pages.

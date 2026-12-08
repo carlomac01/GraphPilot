@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Builds GraphPilot's Windows Installer package (.msi) from a published app folder, using only what ships with
+    Windows: msi.dll writes the database and makecab.exe compresses the files. No third-party installer toolkit.
+    scripts/publish.ps1 runs it; it is a build tool and is never shipped.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\Payload.cs" Link="Payload.cs" />
+  </ItemGroup>
+
+</Project>

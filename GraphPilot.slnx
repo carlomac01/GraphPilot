@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/installer/">
+    <Project Path="installer/MsiBuilder/MsiBuilder.csproj" />
+    <Project Path="installer/Setup/Setup.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/GraphPilot.App/GraphPilot.App.csproj" />
     <Project Path="src/GraphPilot.Core/GraphPilot.Core.csproj" />

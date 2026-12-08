@@ -21,6 +21,12 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The installer helpers that hold no Windows-only code, tested directly. -->
+  <ItemGroup>
+    <Compile Include="..\..\installer\MsiBuilder\StableIds.cs" Link="Installer\StableIds.cs" />
+    <Compile Include="..\..\installer\Shared\Payload.cs" Link="Installer\Payload.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\GraphPilot.Core\GraphPilot.Core.csproj" />
     <ProjectReference Include="..\..\src\GraphPilot.Presentation\GraphPilot.Presentation.csproj" />

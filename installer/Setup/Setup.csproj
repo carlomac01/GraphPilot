@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GraphPilot's setup program (GraphPilot-<version>-<arch>-Setup.exe). scripts/publish.ps1 publishes it as one
+    self-contained file and appends the .msi to it (see installer/Shared/Payload.cs). It asks once, installs the .msi
+    with Windows Installer for the current user, and offers to start the app. "/silent" installs with no window.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>GraphPilot-Setup</AssemblyName>
+    <RootNamespace>GraphPilot.Setup</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <ApplicationIcon>..\..\src\GraphPilot.App\Assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>GraphPilot Setup</Product>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\Payload.cs" Link="Payload.cs" />
+  </ItemGroup>
+
+</Project>
