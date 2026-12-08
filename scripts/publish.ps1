@@ -66,6 +66,19 @@ foreach ($rid in $Runtime) {
     $checksums += "$hash  $(Split-Path -Leaf $zip)"
 }
 
+# CycloneDX SBOM of the app's NuGet packages, from the local tool manifest (dotnet-tools.json): no global install.
+# It lists build-time packages too (marked as such in DEPENDENCIES.md); the self-contained .NET runtime is not a NuGet
+# package, so it is not listed here.
+Invoke-DotNet -Arguments @('tool', 'restore') -Purpose 'Restore local tools'
+$sbomName = "GraphPilot-$version.sbom.cdx.json"
+Invoke-DotNet -Arguments @(
+    'dotnet-CycloneDX', $project, '--output', $releaseRoot, '--filename', $sbomName, '--output-format', 'Json',
+    '--set-name', 'GraphPilot', '--set-version', $version, '--set-type', 'Application'
+) -Purpose 'Generate SBOM'
+$sbom = Join-Path $releaseRoot $sbomName
+if (-not (Test-Path -LiteralPath $sbom)) { throw "The SBOM was not written to $sbom." }
+$checksums += "$((Get-FileHash -LiteralPath $sbom -Algorithm SHA256).Hash.ToLowerInvariant())  $sbomName"
+
 $sumFile = Join-Path $releaseRoot 'SHA256SUMS.txt'
 Set-Content -LiteralPath $sumFile -Value $checksums -Encoding ascii
 Write-Host "`nVersion $version, source commit: $commit" -ForegroundColor Cyan

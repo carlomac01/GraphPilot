@@ -212,7 +212,7 @@ GraphPilot is pre-release and has no published downloads yet. Build it from sour
 your Windows account with a Start menu shortcut:
 
 ```powershell
-./scripts/publish.ps1          # portable zip per architecture + SHA256SUMS.txt in artifacts/release
+./scripts/publish.ps1          # portable zip per architecture, CycloneDX SBOM and SHA256SUMS.txt in artifacts/release
 ./scripts/install-local.ps1    # install the published build for your user
 ```
 
@@ -241,7 +241,8 @@ Then start `src/GraphPilot.App/bin/Debug/net10.0-windows10.0.19041.0/win-x64/Gra
 PCs). Set `GRAPHPILOT_DATA_DIR` to use a separate data folder.
 
 The README pictures are generated too: `./scripts/Capture-Screenshots.ps1` drives the app over the demo tenant, and
-`./scripts/Render-ReadmeArt.ps1` frames the screenshots.
+`./scripts/Render-ReadmeArt.ps1` frames the screenshots. `./scripts/Test-Accessibility.ps1` drives it the same way to
+check accessible names, keyboard focus and narrow windows on every page.
 
 See [docs/TESTING.md][docs-testing] and [docs/ARCHITECTURE.md][docs-architecture].
 
@@ -279,7 +280,8 @@ not limit any rights you have under consumer law that cannot be excluded.
 - **Tested on:** Windows 11 ARM64. x64 builds are produced by CI but not yet tested by hand. Windows 10 may work but
   is not tested.
 - **Verified so far:** sign-in and the connection checks against a live tenant; bulk actions and category management
-  against the demo tenant only.
+  against the demo tenant only. Screen-reader names, keyboard use, high contrast, and 125%, 150% and 200% scaling
+  were checked with `./scripts/Test-Accessibility.ps1`; a spoken Narrator walkthrough has not been done yet.
 - **Help and bug reports:** open a [GitHub issue][issues-new]. Support is best effort, with no guaranteed response time.
 - **Security issues:** report them privately, as described in [SECURITY.md][security-link].
 - **Known limitations:** renaming uses a Microsoft Graph beta API that Microsoft may change; a device applies a

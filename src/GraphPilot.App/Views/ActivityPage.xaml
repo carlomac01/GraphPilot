@@ -23,7 +23,7 @@
         <TextBlock Style="{StaticResource SecondaryBodyStyle}"
                    Text="What GraphPilot did during this session, newest first. A daily log file is also kept for 14 days." />
       </StackPanel>
-      <Button Grid.Column="1" VerticalAlignment="Bottom" Command="{x:Bind ViewModel.OpenLogsFolderCommand}">
+      <Button Grid.Column="1" VerticalAlignment="Bottom" Command="{x:Bind ViewModel.OpenLogsFolderCommand}" AutomationProperties.Name="Open logs folder">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <FontIcon Glyph="&#xE838;" FontSize="14" />
           <TextBlock Text="Open logs folder" />

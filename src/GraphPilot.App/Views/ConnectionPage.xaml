@@ -85,10 +85,11 @@
               </Button>
               <Button Content="Disconnect" Command="{x:Bind ViewModel.DisconnectCommand}" />
               <Button Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.GoToDevicesCommand}"
-                      AutomationProperties.AutomationId="GoToDevicesButton">
+                      AutomationProperties.Name="Go to devices" AutomationProperties.AutomationId="GoToDevicesButton">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="Go to devices" />
-                  <FontIcon Glyph="&#xE72A;" FontSize="12" />
+                  <!-- No high-contrast text backplate: it would draw a black box inside the accent button. -->
+                  <TextBlock Text="Go to devices" HighContrastAdjustment="None" />
+                  <FontIcon Glyph="&#xE72A;" FontSize="12" HighContrastAdjustment="None" />
                 </StackPanel>
               </Button>
             </StackPanel>
@@ -170,7 +171,8 @@
       </Grid>
 
       <!-- App registration guide -->
-      <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="AppRegistrationGuide">
+      <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="AppRegistrationGuide"
+                AutomationProperties.Name="First time? Create the app registration">
         <Expander.Header>
           <Grid ColumnSpacing="16" Padding="0,12,0,12">
             <Grid.ColumnDefinitions>
@@ -203,7 +205,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <TextBlock TextWrapping="Wrap" Text="5. Copy the Application (client) ID and Directory (tenant) ID from the Overview page into the boxes above. Don't create a client secret or certificate." />
-          <Button Command="{x:Bind ViewModel.OpenAppRegistrationsCommand}">
+          <Button Command="{x:Bind ViewModel.OpenAppRegistrationsCommand}" AutomationProperties.Name="Open App registrations">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <FontIcon Glyph="&#xE8A7;" FontSize="14" />
               <TextBlock Text="Open App registrations" />

@@ -42,7 +42,7 @@
                          AutomationProperties.AutomationId="TasksSummary" AutomationProperties.LiveSetting="Polite" />
             </StackPanel>
             <Button Grid.Column="1" VerticalAlignment="Bottom" Command="{x:Bind History.ClearFinishedCommand}"
-                    AutomationProperties.AutomationId="ClearFinishedButton" ToolTipService.ToolTip="Remove tasks that are no longer running or checking">
+                    AutomationProperties.Name="Clear finished" AutomationProperties.AutomationId="ClearFinishedButton" ToolTipService.ToolTip="Remove tasks that are no longer running or checking">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <FontIcon Glyph="&#xE74D;" FontSize="13" />
                 <TextBlock Text="Clear finished" />
@@ -99,8 +99,9 @@
                       <Button Style="{StaticResource AccentButtonStyle}" Command="{x:Bind OpenTaskCommand}"
                               AutomationProperties.Name="{x:Bind TaskTitle, Mode=OneWay}" ToolTipService.ToolTip="Open this task's results">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="Open" />
-                          <FontIcon Glyph="&#xE72A;" FontSize="12" />
+                          <!-- No high-contrast text backplate: it would draw a black box inside the accent button. -->
+                          <TextBlock Text="Open" HighContrastAdjustment="None" />
+                          <FontIcon Glyph="&#xE72A;" FontSize="12" HighContrastAdjustment="None" />
                         </StackPanel>
                       </Button>
                       <Button Command="{x:Bind CheckStatusCommand}" ToolTipService.ToolTip="Read each device from Intune again"

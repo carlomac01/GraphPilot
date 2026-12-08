@@ -24,6 +24,7 @@ Vulnerability scan (`dotnet list package --vulnerable --include-transitive`, 202
 | Package | Version | Licence | Notes |
 |---|---|---|---|
 | Microsoft.Windows.SDK.BuildTools (+ .MSIX) | 10.0.28000.3231 / 1.7.251221100 | Windows SDK licence (https://aka.ms/WinSDKLicenseURL) | XAML/PRI build tooling |
+| CycloneDX (.NET tool, `dotnet-tools.json`) | 6.3.2 | Apache-2.0 | SBOM generation |
 | tools/AssetGenerator (project) | n/a | Project code | Uses WPF only to render the icon; not shipped |
 
 ## Development and test only (not shipped)
@@ -50,5 +51,6 @@ dotnet list GraphPilot.slnx package --deprecated
 ```
 
 ## SBOM
-- Status: **not yet generated** (release blocker). CombPilot uses the CycloneDX .NET tool from a *local* tool manifest (`dotnet-tools.json`), which needs no global install. Adopting the same for GraphPilot needs owner approval.
-- Planned format: CycloneDX JSON per release, generated from a tagged commit.
+- `./scripts/publish.ps1` writes `artifacts/release/GraphPilot-<version>.sbom.cdx.json` (CycloneDX 1.7 JSON) next to the portable zips and lists it in `SHA256SUMS.txt`. CI builds it on every run.
+- The generator is the CycloneDX .NET tool, pinned in the local tool manifest `dotnet-tools.json` (no global install).
+- It lists the app's NuGet packages, including the build-time ones above. The self-contained .NET runtime is not a NuGet package, so it is not in the SBOM; it is listed in this file and in `THIRD-PARTY-NOTICES.md`.

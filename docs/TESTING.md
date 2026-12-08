@@ -19,6 +19,8 @@
 | Run (dev) | `dotnet run --project src/GraphPilot.App` | 2026-12-02 ✔ |
 | Run built app | `src/GraphPilot.App/bin/Debug/net10.0-windows10.0.19041.0/win-arm64/GraphPilot.exe` | 2026-12-02 ✔ |
 | Portable release | `./scripts/publish.ps1` (`-AllowDirtyTree` for local test builds only) → `artifacts/release/*.zip` + `SHA256SUMS.txt` | 2026-12-02 ✔ Arm64 (x64 built, not run) |
+| SBOM | Written by `./scripts/publish.ps1` → `artifacts/release/GraphPilot-<version>.sbom.cdx.json` (CycloneDX 1.7, 19 components) | 2026-12-08 ✔ |
+| Accessibility check | `./scripts/Test-Accessibility.ps1 -Label <name>` (Release build; turn on high contrast or change scaling first) → `artifacts/accessibility/<name>/report.md` + screenshots | 2026-12-08 ✔ 0 issues at 125%, 150%, 200% and in high contrast |
 | Install for current user | `./scripts/install-local.ps1` → `%LOCALAPPDATA%\Programs\GraphPilot` + Start menu shortcut (no admin, no registry); `-Uninstall [-RemoveData]` to remove | 2026-12-02 ✔ Arm64, launched from Start menu shortcut |
 | Regenerate icon | `dotnet run --project tools/AssetGenerator -- src/GraphPilot.App/Assets` | 2026-12-02 ✔ |
 
@@ -32,7 +34,13 @@ Notes:
   - Presentation: settings store (round trip, hostile or corrupt or oversized files, data-folder override); Action view model (default route and concurrency from Settings, script generation, confirmation gate, run, data-change signal, mapping and category modes); Settings view model (theme, concurrency, route, forget tenant with and without confirmation); Devices view model (load, search, select, open action); connection validation; document links.
 - **UI verification:** the real WinUI app was driven through UI Automation (AutomationIds and accessible names) against the demo tenant, both from the Debug build and from the unzipped portable Arm64 build outside the repository, with screenshots reviewed. Covered: Connection (empty, demo checks), Devices (filter, details pane, select all), Rename (preview, PowerShell, admin center, run, results), back to Devices (reload), Settings (dark and light theme switch), About, the in-app Third-party notices document, and Activity. On 2026-12-03 the Tasks page was driven too: a 250-device sync left mid-run (progress and badge on Tasks), check status from the card, a second task, reopening the sync with its results, and 640 px layout. Check status was driven on 250 demo devices: Sync (228 checked in, 22 offline devices waiting with last check-in and pending action status), automatic checking, the not-confirmed filter, 640 px layout, and Rename (all renamed). On 2026-12-02 the Debug build was also checked at window widths 1360, 1100, 1000, 900, 800, 760, 700 and 640 (and 1360×600): Devices (command overflow, filters flyout, overlay details, sideways table), Rename and Set category (stacked, scrolling layout; New category dialog with duplicate-name error), Categories (create, rename with dynamic-group warning, delete confirmation, other ways), Connection, Settings, About and Activity.
 - **Live tenant (2026-12-02):** sign-in and all six connection checks passed against a personal test tenant, and the category list loaded. Live bulk actions and live category changes have not been verified yet.
-- **Not yet tested:** live bulk actions and category changes; the x64 build on x64 hardware; high contrast; Narrator walkthrough; 200% scaling; very large tenants.
+- **Accessibility (2026-12-08):** `scripts/Test-Accessibility.ps1` visited every page (Connection, Devices, the Rename preview, Categories, Tasks, Activity, Settings, About) in the Release build on the demo tenant. It ran at 125% (this display's default), 150% and 200% scaling, and in Windows high contrast with the app set to Light, Dark and Windows theme.
+  - **Accessible names:** every interactive control on screen has one. The first run found ten buttons and expanders without one, and these are now fixed.
+  - **Keyboard:** Tab moves through each page's controls in order and cycles back to the start, with no traps. Focus never leaves the app, and the focus outline is visible in each screenshot.
+  - **Narrow windows:** at 640 px (760 px at 200%) nothing is cut off. Filters become a flyout and the table scrolls sideways.
+  - **High contrast:** the app uses the system contrast colours throughout. Accent buttons with icons had a black text backplate, which is now fixed; their text measures about 7.9:1 against the button.
+  - Screenshots of each run were reviewed.
+- **Not yet tested:** live bulk actions and category changes; the x64 build on x64 hardware; a spoken Narrator walkthrough (names, roles and live regions were checked through UI Automation, which is what Narrator reads); very large tenants.
 
 ## Test data and safety
 - All tests use synthetic data (`northbridge.example`, a reserved domain) and temporary folders. No real tenant data or credentials are used.
@@ -40,4 +48,5 @@ Notes:
 
 ## Known test limitations
 - Live Graph behaviour is simulated, not observed.
-- The UI Automation harness used for verification is scratch tooling, not yet a committed UI-test project (CombPilot has one; adding the same is on the roadmap).
+- UI checks are PowerShell scripts that drive the real app through UI Automation (`scripts/Test-Accessibility.ps1`, `scripts/Capture-Screenshots.ps1`). They need an interactive desktop, so they don't run in CI, and there is no committed UI-test project yet (CombPilot has one; adding the same is on the roadmap).
+- The accessibility script doesn't change Windows settings itself. Turn on high contrast (left Alt + left Shift + Print Screen) or change display scaling first, then run it.

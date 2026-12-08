@@ -140,7 +140,8 @@
           </Border>
 
           <!-- Other ways -->
-          <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="CategoryOtherWays">
+          <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="CategoryOtherWays"
+                    AutomationProperties.Name="Other ways: PowerShell or the Intune admin center">
             <Expander.Header>
               <Grid ColumnSpacing="16" Padding="0,12,0,12">
                 <Grid.ColumnDefinitions>
@@ -160,7 +161,7 @@
                 <Run Text="{x:Bind vm:CategoriesViewModel.AdminCenterPath}" FontWeight="SemiBold" />
                 <Run Text=". You need the Intune Administrator role (or a role with device category permissions)." />
               </TextBlock>
-              <Button Command="{x:Bind ViewModel.OpenAdminCenterCommand}">
+              <Button Command="{x:Bind ViewModel.OpenAdminCenterCommand}" AutomationProperties.Name="Open Intune admin center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <FontIcon Glyph="&#xE8A7;" FontSize="13" />
                   <TextBlock Text="Open Intune admin center" />

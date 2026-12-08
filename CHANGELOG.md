@@ -32,6 +32,8 @@ Notable user-facing changes for each release are recorded here.
 - The app icon now uses the same palette as CombPilot (navy tile, sand screen, muted blue).
 - Demo tenant data uses an invented company, Northbridge Demo Co.
 - GitHub Actions CI (Release build, tests, vulnerable-package audit, secret scan, unsigned portable builds) and Dependabot.
+- `publish.ps1` (and CI) also writes a CycloneDX SBOM, `GraphPilot-<version>.sbom.cdx.json`, and lists it in `SHA256SUMS.txt`. The generator is pinned in a local tool manifest (`dotnet-tools.json`), and `nuget.config` limits package restore to nuget.org.
+- `scripts/Test-Accessibility.ps1` checks every page of the running app for controls without an accessible name, where Tab takes keyboard focus, and controls cut off in a narrow window.
 
 - **Sort the device list by any column**: select a column heading to sort by it (again to reverse), or pick from 15 fields in the sort menu, including device type, OS version, platform, compliance, ownership, user principal name and enrolment date. Names, serials and versions sort in natural order ("LT-2" before "LT-10"), and devices without a value always come last.
 - **Device symbols**: each device shows a symbol for its kind (desktop, laptop, tablet, phone, Cloud PC, virtual machine, headset, meeting-room device, or computer when the model doesn't say), worked out from the model and OS names, and a tag with its operating system and version (for example Windows 11, iPadOS 18, Android 15, Linux). Operating systems are shown by name, not by brand logo. A new Platform column and a Device type filter and sort field; the details pane, filter headings and action pages show the symbols too; the CSV export gains a Device type column. The demo tenant adds iPhones, Android phones, Cloud PCs, Linux laptops, a Surface Hub, a HoloLens, a Quest headset, a Mac mini, a virtual machine and two more PCs.
@@ -39,10 +41,8 @@ Notable user-facing changes for each release are recorded here.
 ### Fixed
 - A settings file without a "requests at the same time" value fell back to 1 instead of the default of 4.
 - View models moved to a UI-free `GraphPilot.Presentation` project and are now unit-tested (156 tests).
-
-- **Sort the device list by any column**: select a column heading to sort by it (again to reverse), or pick from 15 fields in the sort menu, including device type, OS version, platform, compliance, ownership, user principal name and enrolment date. Names, serials and versions sort in natural order ("LT-2" before "LT-10"), and devices without a value always come last.
-
-### Fixed
+- Screen readers now announce ten buttons and expanders that had no accessible name, such as Go to devices, the app-registration guide, Other ways, Clear finished, Save as .ps1… and Open Intune admin center.
+- In high contrast, accent buttons with an icon (Go to devices, Open, Check status, Apply changes) no longer show a black box behind their text.
 - You can now leave an action page while changes are being applied; the task carries on and stays on the Tasks page. Closing GraphPilot still asks first if any task is applying changes.
 - A check-in within the clock allowance but just before the request no longer says "right after the request".
 - Buttons no longer disappear when the window is narrow or short: device actions move into a "More" (…) menu, filters become a flyout, the details pane floats over the list, tables scroll sideways, and action pages stack and scroll.
