@@ -23,7 +23,7 @@ Vulnerability scan (`dotnet list package --vulnerable --include-transitive`, 202
 ## Build-time only (not shipped)
 | Package | Version | Licence | Notes |
 |---|---|---|---|
-| Microsoft.Windows.SDK.BuildTools (+ .MSIX) | 10.0.28000.2957 / 1.7.251221100 | Windows SDK licence (https://aka.ms/WinSDKLicenseURL) | XAML/PRI build tooling |
+| Microsoft.Windows.SDK.BuildTools (+ .MSIX) | 10.0.28000.3231 / 1.7.251221100 | Windows SDK licence (https://aka.ms/WinSDKLicenseURL) | XAML/PRI build tooling |
 | tools/AssetGenerator (project) | n/a | Project code | Uses WPF only to render the icon; not shipped |
 
 ## Development and test only (not shipped)
